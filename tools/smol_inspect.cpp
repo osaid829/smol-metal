@@ -7,12 +7,12 @@
 
 int main(int argc, char ** argv) {
     if (argc < 2) {
-        fprintf(stderr, "usage: smol-inspect MODEL.gguf\n");
+        fprintf(stderr, "usage: smol-inspect MODEL.gguf (or any standard split shard)\n");
         return 1;
     }
     smol::GGUFFile gf;
     std::string err;
-    if (!gf.open(argv[1], err)) {
+    if (!gf.open_split_or_single(argv[1], err)) {
         fprintf(stderr, "error: %s\n", err.c_str());
         return 1;
     }
@@ -35,6 +35,7 @@ int main(int argc, char ** argv) {
 
     printf("Model:          %s\n", name.c_str());
     printf("Architecture:   %s\n", arch.c_str());
+    if (gf.is_split()) printf("GGUF shards:    %zu (inspection only)\n", gf.num_shards());
     printf("Total tensors:  %zu (%.2f GiB)\n", gf.tensors.size(), tot_bytes / (1024.0 * 1024.0 * 1024.0));
     printf("  Resident:     %.1f MiB (dense attn/SSM/HC/router/shared/LM-head)\n", res_bytes / 1048576.0);
     printf("  MoE experts:  %.2f GiB (streamed via ExpertCache + MTLIOCommandQueue)\n", exp_bytes / (1024.0 * 1024.0 * 1024.0));
@@ -45,6 +46,6 @@ int main(int argc, char ** argv) {
 
     bool supported = false;
     for (const auto & a : smol::supported_archs()) if (a == arch) supported = true;
-    printf("smol-metal:     %s\n", supported ? "SUPPORTED" : "not yet supported");
+    printf("smol-metal:     %s\n", gf.is_split() ? "split inference not enabled by this inspector" : (supported ? "SUPPORTED" : "not yet supported"));
     return 0;
 }

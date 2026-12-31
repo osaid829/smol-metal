@@ -30,9 +30,14 @@ Download a supported GGUF (for example, [`Qwen4-35B-A3B-IQ1_M.gguf`](https://hug
 # Inspect exact RAM vs SSD breakdown before running
 ./build/smol-inspect models/Qwen4-35B-A3B-IQ1_M.gguf
 
+# Inspect a standard split checkpoint (all shards must be in the same folder)
+./build/smol-inspect models/model-00001-of-00002.gguf
+
 # Run prefill + decode benchmark (zero env vars needed)
 ./build/smol-bench models/Qwen4-35B-A3B-IQ1_M.gguf --cache-mib 3264 --decode 64 --mode bench
 ```
+
+Split GGUF inspection aggregates tensor metadata across shards. This does not enable split-GGUF inference in the engine.
 
 ### 3. Chat Locally (OpenAI-Compatible Server + TUI)
 ```bash
